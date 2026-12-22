@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Triangle of Power &amp; Inverse Identities</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #b7dde7;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+        }
+        .math-font {
+            font-family: 'STIX Two Text', Georgia, serif;
+        }
+        .stage-16-9 {
+            aspect-ratio: 16 / 9;
+            width: 100%;
+            max-width: 1280px;
+        }
+        @media (max-width: 900px) {
+            .stage-16-9 {
+                aspect-ratio: auto;
+            }
+        }
+        .edge-line {
+            cursor: pointer;
+            transition: stroke 0.2s ease, stroke-width 0.2s ease;
+        }
+        .edge-line:hover {
+            stroke: #0284c7;
+            stroke-width: 7;
+        }
+        .edge-active {
+            stroke: #059669 !important;
+            stroke-width: 7.5 !important;
+        }
+        .preset-btn.active {
+            background-color: #0284c7;
+            color: #ffffff;
+            border-color: #0284c7;
+        }
+        .eq-card {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .eq-card:hover {
+            transform: translateY(-1px);
+        }
+        .eq-card.active-left {
+            border-color: #0284c7;
+            background-color: #f0f9ff;
+            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.15);
+        }
+        .eq-card.active-right {
+            border-color: #059669;
+            background-color: #ecfdf5;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.15);
+        }
+        .panel-focus {
+            ring: 2px;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.35), 0 10px 25px rgba(15, 23, 42, 0.12);
+        }
+        .panel-focus-right {
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.35), 0 10px 25px rgba(15, 23, 42, 0.12);
+        }
+        .panel-dimmed {
+            opacity: 0.72;
+            transition: opacity 0.2s ease, box-shadow 0.2s ease;
+        }
+        .base-pill.active {
+            background-color: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+        .vertex-text {
+            user-select: none;
+            filter: drop-shadow(0px 1.5px 0px rgba(0, 0, 0, 0.2));
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4 lg:p-6">
+
+    <!-- Main 16:9 Stage -->
+    <main class="stage-16-9 bg-[#b7dde7] rounded-3xl shadow-xl border border-white/60 p-4 sm:p-5 lg:p-6 flex flex-col justify-between">
+        
+        <!-- Header Bar -->
+        <header class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-sky-900/10">
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">
+                    Triangle of Power &amp; Inverse Identities
+                </h1>
+                <p class="text-xs text-slate-600">
+                    Explore <span class="font-semibold text-green-700">exps</span>, <span class="font-semibold text-green-700">roots</span>, and <span class="font-semibold text-green-700">logs</span> — and see how inverses cancel each other out.
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <div id="base-selector" class="inline-flex items-center gap-1 bg-white/75 p-1 rounded-full border border-white shadow-sm" role="group" aria-label="Select base mode">
+                    <button id="base-btn-all" type="button" onclick="selectBaseMode('all')" class="base-pill active text-[11px] font-semibold px-2.5 py-0.5 rounded-full text-slate-700 hover:bg-sky-50 transition">
+                        All
+                    </button>
+                    <button id="base-btn-10" type="button" onclick="selectBaseMode('10')" class="base-pill text-[11px] font-semibold px-2.5 py-0.5 rounded-full text-slate-700 hover:bg-sky-50 transition">
+                        Base 10
+                    </button>
+                    <button id="base-btn-general" type="button" onclick="selectBaseMode('general')" class="base-pill text-[11px] font-semibold px-2.5 py-0.5 rounded-full text-slate-700 hover:bg-sky-50 transition">
+                        General
+                    </button>
+                    <button id="base-btn-e" type="button" onclick="selectBaseMode('e')" class="base-pill text-[11px] font-semibold px-2.5 py-0.5 rounded-full text-slate-700 hover:bg-sky-50 transition">
+                        Base <i class="math-font font-bold">e</i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 3-Column Interactive Grid -->
+        <div id="panels-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch flex-1 pt-4">
+
+            <!-- LEFT PANEL: BASE 10 -->
+            <section id="panel-base-10" class="bg-white/60 backdrop-blur-sm rounded-2xl border border-white/80 p-3.5 flex flex-col justify-between shadow-sm transition-all">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-800 bg-sky-100/80 px-2.5 py-0.5 rounded-full">Base 10</span>
+                        <span class="text-[11px] text-slate-500 font-medium">Common Log</span>
+                    </div>
+
+                    <!-- Clickable Identity Cards -->
+                    <div class="space-y-1.5 mb-2.5">
+                        <div id="l-card-1" onclick="setLeftMode(1)" class="eq-card active-left bg-white/80 border border-slate-200 rounded-xl p-2 text-center">
+                            <div class="math-font text-xl font-semibold text-slate-800">log10<sup><i>x</i></sup> = <i>x</i></div>
+                            <div class="text-[10px] text-slate-500">exps then logs &rarr; cancels</div>
+                        </div>
+                        <div id="l-card-2" onclick="setLeftMode(2)" class="eq-card bg-white/80 border border-slate-200 rounded-xl p-2 text-center">
+                            <div class="math-font text-xl font-semibold text-slate-800">10<sup>log<i>x</i></sup> = <i>x</i></div>
+                            <div class="text-[10px] text-slate-500">logs then exps &rarr; cancels</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Companion Triangle + Equations -->
+                <div class="flex flex-col items-center">
+                    <svg viewBox="0 0 360 225" class="w-full max-w-[300px] h-auto overflow-visible">
+                        <!-- Triangle Edges -->
+                        <polygon points="180,36 72,188 288,188" fill="rgba(14,165,233,0.08)" stroke="#0ea5e9" stroke-width="5.5" stroke-linejoin="round"/>
+                        <!-- Vertices -->
+                        <text x="180" y="25" text-anchor="middle" fill="#ea580c" font-size="30" font-weight="700" class="math-font vertex-text" id="l-v-top">x</text>
+                        <text x="58" y="200" text-anchor="end" fill="#ea580c" font-size="32" font-weight="700" class="math-font vertex-text">10</text>
+                        <text x="302" y="200" text-anchor="start" fill="#ea580c" font-size="30" font-weight="700" class="math-font vertex-text" id="l-v-br">10x</text>
+                        <!-- Edge Labels -->
+                        <text x="108" y="102" text-anchor="middle" fill="#15803d" font-size="22" font-weight="700" transform="rotate(-55 108 102)">exps</text>
+                        <text x="252" y="102" text-anchor="middle" fill="#15803d" font-size="22" font-weight="700" transform="rotate(55 252 102)">roots</text>
+                        <text x="180" y="216" text-anchor="middle" fill="#15803d" font-size="22" font-weight="700">logs</text>
+                    </svg>
+
+                    <div id="l-caption" class="text-[10px] text-slate-600 font-medium text-center mt-0.5">
+                        Step 1: <span class="text-sky-700">exps</span> (10 &rarr; 100) &bull; Step 2: <span class="text-emerald-700">logs</span> (&rarr; 2)
+                    </div>
+
+                    <div id="l-proof-pill" class="mt-1 text-[11px] font-semibold text-sky-800 bg-white/90 px-2.5 py-0.5 rounded-full border border-sky-200/70 math-font">
+                        log<sub>10</sub>(10<sup><i class="text-orange-600">x</i></sup>) = <i class="text-orange-600">x</i>
+                    </div>
+
+                    <!-- All 3 Equations (Power, Root, Log) for Left Triangle -->
+                    <div id="l-all-eqs" class="mt-1.5 w-full grid grid-cols-1 gap-1 text-[10.5px] math-font">
+                        <div class="bg-white/85 border border-sky-200/60 rounded-lg px-2 py-0.5 flex justify-between items-center">
+                            <span class="text-[9px] font-sans font-bold uppercase text-sky-700">Power</span>
+                            <span id="l-eq-pow">10<sup><i>x</i></sup> = 10<sup><i>x</i></sup></span>
+                        </div>
+                        <div class="bg-white/85 border border-sky-200/60 rounded-lg px-2 py-0.5 flex justify-between items-center">
+                            <span class="text-[9px] font-sans font-bold uppercase text-emerald-700">Root</span>
+                            <span id="l-eq-root"><sup><i>x</i></sup>&radic;(10<sup><i>x</i></sup>) = 10</span>
+                        </div>
+                        <div class="bg-white/85 border border-sky-200/60 rounded-lg px-2 py-0.5 flex justify-between items-center">
+                            <span class="text-[9px] font-sans font-bold uppercase text-orange-600">Log</span>
+                            <span id="l-eq-log">log<sub>10</sub>(10<sup><i>x</i></sup>) = <i>x</i></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CENTER PANEL: GENERAL TRIANGLE OF POWER -->
+            <section id="panel-general" class="bg-white/75 backdrop-blur-sm rounded-2xl border border-white p-4 flex flex-col justify-between shadow-md transition-all">
+                <!-- Highlighted Equation Display Box -->
+                <div class="bg-sky-50/90 border border-sky-200/80 rounded-xl p-3 text-center mb-2 transition-all">
+                    <div class="flex items-center justify-center gap-2 mb-1">
+                        <span id="eq-badge" class="text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">
+                            Exponentiation (exps)
+                        </span>
+                    </div>
+                    <div id="eq-display" class="math-font text-2xl sm:text-3xl font-semibold text-slate-800">
+                        4<sup>3</sup> = 64
+                    </div>
+                    <div id="eq-caption" class="text-xs text-slate-500 mt-0.5">
+                        Given base <strong class="text-orange-600">4</strong> and exponent <strong class="text-orange-600">3</strong>, find the result.
+                    </div>
+
+                    <!-- All 3 Equations (Power, Root, Log) for Center Triangle -->
+                    <div class="mt-2 pt-2 border-t border-sky-200/60 grid grid-cols-3 gap-1.5 text-xs math-font">
+                        <div id="c-pill-pow" onclick="selectEdge('exps')" class="cursor-pointer bg-white/90 hover:bg-emerald-50 border border-emerald-400 rounded-lg py-1 px-1.5 transition">
+                            <div class="text-[9px] font-sans font-bold uppercase text-sky-700">Power</div>
+                            <div id="c-eq-pow" class="font-semibold text-slate-800">4<sup>3</sup> = 64</div>
+                        </div>
+                        <div id="c-pill-root" onclick="selectEdge('roots')" class="cursor-pointer bg-white/90 hover:bg-emerald-50 border border-slate-200 rounded-lg py-1 px-1.5 transition">
+                            <div class="text-[9px] font-sans font-bold uppercase text-emerald-700">Root</div>
+                            <div id="c-eq-root" class="font-semibold text-slate-800"><sup>3</sup>&radic;64 = 4</div>
+                        </div>
+                        <div id="c-pill-log" onclick="selectEdge('logs')" class="cursor-pointer bg-white/90 hover:bg-emerald-50 border border-slate-200 rounded-lg py-1 px-1.5 transition">
+                            <div class="text-[9px] font-sans font-bold uppercase text-orange-600">Log</div>
+                            <div id="c-eq-log" class="font-semibold text-slate-800">log<sub>4</sub>(64) = 3</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Large Interactive SVG Triangle -->
+                <div class="flex-1 flex items-center justify-center my-1">
+                    <svg viewBox="0 0 360 225" class="w-full max-w-[300px] h-auto overflow-visible">
+                        <!-- Triangle Fill -->
+                        <polygon points="180,36 72,188 288,188" fill="rgba(14, 165, 233, 0.08)" stroke="none"/>
+
+                        <!-- Interactive Edges -->
+                        <line id="edge-exps" x1="72" y1="188" x2="180" y2="36" stroke="#0095ff" stroke-width="5.5" stroke-linecap="round" class="edge-line edge-active" onclick="selectEdge('exps')"/>
+                        <line id="edge-roots" x1="180" y1="36" x2="288" y2="188" stroke="#0095ff" stroke-width="5.5" stroke-linecap="round" class="edge-line" onclick="selectEdge('roots')"/>
+                        <line id="edge-logs" x1="72" y1="188" x2="288" y2="188" stroke="#0095ff" stroke-width="5.5" stroke-linecap="round" class="edge-line" onclick="selectEdge('logs')"/>
+
+                        <!-- Vertices (Orange) -->
+                        <text id="v-top" x="180" y="25" text-anchor="middle" fill="#ea580c" font-size="34" font-weight="700" class="math-font vertex-text">3</text>
+                        <text id="v-bl" x="58" y="200" text-anchor="end" fill="#ea580c" font-size="34" font-weight="700" class="math-font vertex-text">4</text>
+                        <text id="v-br" x="302" y="200" text-anchor="start" fill="#ea580c" font-size="34" font-weight="700" class="math-font vertex-text">64</text>
+
+                        <!-- Edge Labels (Green, Clickable) -->
+                        <text x="108" y="102" text-anchor="middle" fill="#008000" font-size="22" font-weight="700" transform="rotate(-55 108 102)" class="cursor-pointer select-none" onclick="selectEdge('exps')">exps</text>
+                        <text x="252" y="102" text-anchor="middle" fill="#008000" font-size="22" font-weight="700" transform="rotate(55 252 102)" class="cursor-pointer select-none" onclick="selectEdge('roots')">roots</text>
+                        <text x="180" y="216" text-anchor="middle" fill="#008000" font-size="22" font-weight="700" class="cursor-pointer select-none" onclick="selectEdge('logs')">logs</text>
+                    </svg>
+                </div>
+
+                <!-- Sliders & Presets -->
+                <div class="space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-center gap-1.5">
+                        <span class="text-[10px] font-semibold uppercase text-slate-500 mr-1">Presets:</span>
+                        <button onclick="applyPreset(4,3)" class="preset-btn active text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-300 bg-white hover:bg-sky-50 transition">4³ = 64</button>
+                        <button onclick="applyPreset(2,5)" class="preset-btn text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-300 bg-white hover:bg-sky-50 transition">2⁵ = 32</button>
+                        <button onclick="applyPreset(3,4)" class="preset-btn text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-300 bg-white hover:bg-sky-50 transition">3⁴ = 81</button>
+                        <button onclick="applyPreset(5,3)" class="preset-btn text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-300 bg-white hover:bg-sky-50 transition">5³ = 125</button>
+                        <button onclick="applyPreset(10,3)" class="preset-btn text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-300 bg-white hover:bg-sky-50 transition">10³ = 1000</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: BASE e -->
+            <section id="panel-base-e" class="bg-white/60 backdrop-blur-sm rounded-2xl border border-white/80 p-3.5 flex flex-col justify-between shadow-sm transition-all">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-full">Base <i class="math-font">e</i></span>
+                        <span class="text-[11px] text-slate-500 font-medium">Natural Log</span>
+                    </div>
+
+                    <!-- Clickable Identity Cards -->
+                    <div class="space-y-1.5 mb-2.5">
+                        <div id="r-card-1" onclick="setRightMode(1)" class="eq-card active-right bg-white/80 border border-slate-200 rounded-xl p-2 text-center">
+                            <div class="math-font text-xl font-semibold text-slate-800">ln<i>e</i><sup><i>x</i></sup> = <i>x</i></div>
+                            <div class="text-[10px] text-slate-500">exps then ln &rarr; cancels</div>
+                        </div>
+                        <div id="r-card-2" onclick="setRightMode(2)" class="eq-card bg-white/80 border border-slate-200 rounded-xl p-2 text-center">
+                            <div class="math-font text-xl font-semibold text-slate-800"><i>e</i><sup>ln<i>x</i></sup> = <i>x</i></div>
+                            <div class="text-[10px] text-slate-500">ln then exps &rarr; cancels</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Companion Triangle + Equations -->
+                <div class="flex flex-col items-center">
+                    <svg viewBox="0 0 360 225" class="w-full max-w-[300px] h-auto overflow-visible">
+                        <!-- Triangle Edges -->
+                        <polygon points="180,36 72,188 288,188" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="5.5" stroke-linejoin="round"/>
+                        <!-- Vertices -->
+                        <text x="180" y="25" text-anchor="middle" fill="#ea580c" font-size="30" font-weight="700" class="math-font vertex-text" id="r-v-top">x</text>
+                        <text x="58" y="200" text-anchor="end" fill="#ea580c" font-size="34" font-style="italic" font-weight="700" class="math-font vertex-text">e</text>
+                        <text x="302" y="200" text-anchor="start" fill="#ea580c" font-size="30" font-weight="700" class="math-font vertex-text" id="r-v-br">ex</text>
+                        <!-- Edge Labels -->
+                        <text x="108" y="102" text-anchor="middle" fill="#15803d" font-size="22" font-weight="700" transform="rotate(-55 108 102)">exps</text>
+                        <text x="252" y="102" text-anchor="middle" fill="#15803d" font-size="22" font-weight="700" transform="rotate(55 252 102)">roots</text>
+                        <text x="180" y="216" text-anchor="middle" fill="#15803d" font-size="22" font-weight="700">ln</text>
+                    </svg>
+
+                    <div id="r-caption" class="text-[10px] text-slate-600 font-medium text-center mt-0.5">
+                        Step 1: <span class="text-sky-700">exps</span> (<i>e</i> &rarr; 7.39) &bull; Step 2: <span class="text-emerald-700">ln</span> (&rarr; 2)
+                    </div>
+
+                    <div id="r-proof-pill" class="mt-1 text-[11px] font-semibold text-emerald-800 bg-white/90 px-2.5 py-0.5 rounded-full border border-emerald-200/70 math-font">
+                        log<sub><i>e</i></sub>(<i>e</i><sup><i class="text-orange-600">x</i></sup>) = <i class="text-orange-600">x</i>
+                    </div>
+
+                    <!-- All 3 Equations (Power, Root, Log) for Right Triangle -->
+                    <div id="r-all-eqs" class="mt-1.5 w-full grid grid-cols-1 gap-1 text-[10.5px] math-font">
+                        <div class="bg-white/85 border border-emerald-200/60 rounded-lg px-2 py-0.5 flex justify-between items-center">
+                            <span class="text-[9px] font-sans font-bold uppercase text-sky-700">Power</span>
+                            <span id="r-eq-pow"><i>e</i><sup><i>x</i></sup> = <i>e</i><sup><i>x</i></sup></span>
+                        </div>
+                        <div class="bg-white/85 border border-emerald-200/60 rounded-lg px-2 py-0.5 flex justify-between items-center">
+                            <span class="text-[9px] font-sans font-bold uppercase text-emerald-700">Root</span>
+                            <span id="r-eq-root"><sup><i>x</i></sup>&radic;(<i>e</i><sup><i>x</i></sup>) = <i>e</i></span>
+                        </div>
+                        <div class="bg-white/85 border border-emerald-200/60 rounded-lg px-2 py-0.5 flex justify-between items-center">
+                            <span class="text-[9px] font-sans font-bold uppercase text-orange-600">Log</span>
+                            <span id="r-eq-log">ln(<i>e</i><sup><i>x</i></sup>) = <i>x</i></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        let activeEdge = 'exps';
+        let leftMode = 1;
+        let rightMode = 1;
+        let currentBase = 4;
+        let currentExp = 3;
+        let baseMode = 'all';
+
+        function fmt(num, digits = 2) {
+            return Number.isInteger(num) ? num.toString() : parseFloat(num.toFixed(digits)).toString();
+        }
+
+        function selectBaseMode(mode) {
+            baseMode = mode;
+            ['all', '10', 'general', 'e'].forEach(m => {
+                const btn = document.getElementById(`base-btn-${m}`);
+                if (btn) btn.classList.toggle('active', m === mode);
+            });
+
+            const leftPanel = document.getElementById('panel-base-10');
+            const centerPanel = document.getElementById('panel-general');
+            const rightPanel = document.getElementById('panel-base-e');
+            const grid = document.getElementById('panels-grid');
+
+            [leftPanel, centerPanel, rightPanel].forEach(p => {
+                if (!p) return;
+                p.classList.remove('panel-focus', 'panel-focus-right', 'panel-dimmed', 'hidden', 'lg:col-span-3', 'max-w-2xl', 'w-full', 'mx-auto');
+            });
+
+            if (grid) {
+                grid.classList.toggle('lg:grid-cols-3', mode === 'all');
+                grid.classList.toggle('lg:grid-cols-1', mode !== 'all');
+                grid.classList.toggle('justify-items-center', mode !== 'all');
+            }
+
+            if (mode === 'all') {
+                updateTriangle();
+            } else if (mode === '10') {
+                centerPanel.classList.add('hidden');
+                rightPanel.classList.add('hidden');
+                leftPanel.classList.add('panel-focus', 'max-w-2xl', 'w-full', 'mx-auto');
+                currentBase = 10;
+                currentExp = 3;
+                updateTriangle();
+            } else if (mode === 'general') {
+                leftPanel.classList.add('hidden');
+                rightPanel.classList.add('hidden');
+                centerPanel.classList.add('panel-focus', 'max-w-2xl', 'w-full', 'mx-auto');
+                if (currentBase === 10 && currentExp === 3) {
+                    currentBase = 4;
+                    currentExp = 3;
+                }
+                updateTriangle();
+            } else if (mode === 'e') {
+                leftPanel.classList.add('hidden');
+                centerPanel.classList.add('hidden');
+                rightPanel.classList.add('panel-focus-right', 'max-w-2xl', 'w-full', 'mx-auto');
+            }
+        }
+
+        function selectEdge(edge) {
+            activeEdge = edge;
+            ['exps', 'roots', 'logs'].forEach(e => {
+                const el = document.getElementById(`edge-${e}`);
+                if (el) el.classList.toggle('edge-active', e === edge);
+            });
+            updateTriangle();
+        }
+
+        function applyPreset(b, n) {
+            currentBase = b;
+            currentExp = n;
+            updateTriangle();
+        }
+
+        function setLeftMode(mode) {
+            leftMode = mode;
+            document.getElementById('l-card-1').classList.toggle('active-left', mode === 1);
+            document.getElementById('l-card-2').classList.toggle('active-left', mode === 2);
+            updateLeft();
+        }
+
+        function setRightMode(mode) {
+            rightMode = mode;
+            document.getElementById('r-card-1').classList.toggle('active-right', mode === 1);
+            document.getElementById('r-card-2').classList.toggle('active-right', mode === 2);
+            updateRight();
+        }
+
+        function updateTriangle() {
+            const b = currentBase;
+            const n = currentExp;
+            const y = Math.pow(b, n);
+
+            document.getElementById('v-bl').textContent = b;
+            document.getElementById('v-top').textContent = n;
+            const vBr = document.getElementById('v-br');
+            vBr.textContent = y.toLocaleString();
+            vBr.setAttribute('font-size', y >= 10000 ? '26' : y >= 1000 ? '28' : '34');
+
+            const badge = document.getElementById('eq-badge');
+            const display = document.getElementById('eq-display');
+            const caption = document.getElementById('eq-caption');
+
+            if (activeEdge === 'exps') {
+                badge.textContent = 'Exponentiation (exps)';
+                display.innerHTML = `${b}<sup>${n}</sup> = ${y.toLocaleString()}`;
+                caption.innerHTML = `Given base <strong class="text-orange-600">${b}</strong> and exponent <strong class="text-orange-600">${n}</strong>, find the result.`;
+            } else if (activeEdge === 'roots') {
+                badge.textContent = 'Roots (roots)';
+                display.innerHTML = `<sup>${n}</sup>&radic;${y.toLocaleString()} = ${b}`;
+                caption.innerHTML = `Given exponent <strong class="text-orange-600">${n}</strong> and result <strong class="text-orange-600">${y.toLocaleString()}</strong>, find the base.`;
+            } else {
+                badge.textContent = 'Logarithms (logs)';
+                display.innerHTML = `log<sub>${b}</sub>(${y.toLocaleString()}) = ${n}`;
+                caption.innerHTML = `Given base <strong class="text-orange-600">${b}</strong> and result <strong class="text-orange-600">${y.toLocaleString()}</strong>, find the exponent.`;
+            }
+
+            // Update preset active state
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.startsWith(`${b}`) && btn.textContent.includes(`${y}`)) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Update all 3 equations summary for Center Triangle
+            document.getElementById('c-eq-pow').innerHTML = `${b}<sup>${n}</sup> = ${y.toLocaleString()}`;
+            document.getElementById('c-eq-root').innerHTML = `<sup>${n}</sup>&radic;${y.toLocaleString()} = ${b}`;
+            document.getElementById('c-eq-log').innerHTML = `log<sub>${b}</sub>(${y.toLocaleString()}) = ${n}`;
+
+            ['pow', 'root', 'log'].forEach(k => {
+                const el = document.getElementById(`c-pill-${k}`);
+                if (!el) return;
+                const isActive = (k === 'pow' && activeEdge === 'exps') || (k === 'root' && activeEdge === 'roots') || (k === 'log' && activeEdge === 'logs');
+                el.classList.toggle('border-emerald-400', isActive);
+                el.classList.toggle('bg-emerald-50/70', isActive);
+                el.classList.toggle('border-slate-200', !isActive);
+            });
+        }
+
+        function updateLeft() {
+            const vTop = document.getElementById('l-v-top');
+            const vBr = document.getElementById('l-v-br');
+            const caption = document.getElementById('l-caption');
+            const proofPill = document.getElementById('l-proof-pill');
+
+            if (leftMode === 1) {
+                vTop.textContent = 'x';
+                vTop.setAttribute('font-style', 'italic');
+                vTop.setAttribute('font-size', '34');
+                vBr.innerHTML = '10<tspan dy="-12" font-size="22">x</tspan>';
+                vBr.setAttribute('font-style', 'normal');
+                vBr.setAttribute('font-size', '30');
+                caption.innerHTML = `Step 1: <span class="text-sky-700">exps</span> (10 &rarr; 10<sup><i>x</i></sup>) &bull; Step 2: <span class="text-emerald-700">logs</span> (&rarr; <i>x</i>)`;
+                proofPill.innerHTML = `log<sub>10</sub>(10<sup><i class="text-orange-600">x</i></sup>) = <i class="text-orange-600">x</i>`;
+                document.getElementById('l-eq-pow').innerHTML = `10<sup><i>x</i></sup> = 10<sup><i>x</i></sup>`;
+                document.getElementById('l-eq-root').innerHTML = `<sup><i>x</i></sup>&radic;(10<sup><i>x</i></sup>) = 10`;
+                document.getElementById('l-eq-log').innerHTML = `log<sub>10</sub>(10<sup><i>x</i></sup>) = <i>x</i>`;
+            } else {
+                vTop.innerHTML = 'log <tspan font-style="italic">x</tspan>';
+                vTop.setAttribute('font-style', 'normal');
+                vTop.setAttribute('font-size', '28');
+                vBr.textContent = 'x';
+                vBr.setAttribute('font-style', 'italic');
+                vBr.setAttribute('font-size', '34');
+                caption.innerHTML = `Step 1: <span class="text-sky-700">logs</span> (<i>x</i> &rarr; log <i>x</i>) &bull; Step 2: <span class="text-emerald-700">exps</span> (&rarr; <i>x</i>)`;
+                proofPill.innerHTML = `log<sub>10</sub>(<i class="text-orange-600">x</i>) = log(<i class="text-orange-600">x</i>)`;
+                document.getElementById('l-eq-pow').innerHTML = `10<sup>log <i>x</i></sup> = <i>x</i>`;
+                document.getElementById('l-eq-root').innerHTML = `<sup>log <i>x</i></sup>&radic;<i>x</i> = 10`;
+                document.getElementById('l-eq-log').innerHTML = `log<sub>10</sub>(<i>x</i>) = log <i>x</i>`;
+            }
+        }
+
+        function updateRight() {
+            const vTop = document.getElementById('r-v-top');
+            const vBr = document.getElementById('r-v-br');
+            const caption = document.getElementById('r-caption');
+            const proofPill = document.getElementById('r-proof-pill');
+
+            if (rightMode === 1) {
+                vTop.textContent = 'x';
+                vTop.setAttribute('font-style', 'italic');
+                vTop.setAttribute('font-size', '34');
+                vBr.innerHTML = '<tspan font-style="italic">e</tspan><tspan dy="-12" font-size="22" font-style="italic">x</tspan>';
+                vBr.setAttribute('font-style', 'normal');
+                vBr.setAttribute('font-size', '32');
+                caption.innerHTML = `Step 1: <span class="text-sky-700">exps</span> (<i>e</i> &rarr; <i>e</i><sup><i>x</i></sup>) &bull; Step 2: <span class="text-emerald-700">ln</span> (&rarr; <i>x</i>)`;
+                proofPill.innerHTML = `log<sub><i>e</i></sub>(<i>e</i><sup><i class="text-orange-600">x</i></sup>) = <i class="text-orange-600">x</i>`;
+                document.getElementById('r-eq-pow').innerHTML = `<i>e</i><sup><i>x</i></sup> = <i>e</i><sup><i>x</i></sup>`;
+                document.getElementById('r-eq-root').innerHTML = `<sup><i>x</i></sup>&radic;(<i>e</i><sup><i>x</i></sup>) = <i>e</i>`;
+                document.getElementById('r-eq-log').innerHTML = `ln(<i>e</i><sup><i>x</i></sup>) = <i>x</i>`;
+            } else {
+                vTop.innerHTML = 'ln <tspan font-style="italic">x</tspan>';
+                vTop.setAttribute('font-style', 'normal');
+                vTop.setAttribute('font-size', '28');
+                vBr.textContent = 'x';
+                vBr.setAttribute('font-style', 'italic');
+                vBr.setAttribute('font-size', '34');
+                caption.innerHTML = `Step 1: <span class="text-sky-700">ln</span> (<i>x</i> &rarr; ln <i>x</i>) &bull; Step 2: <span class="text-emerald-700">exps</span> (&rarr; <i>x</i>)`;
+                proofPill.innerHTML = `log<sub><i>e</i></sub>(<i class="text-orange-600">x</i>) = ln(<i class="text-orange-600">x</i>)`;
+                document.getElementById('r-eq-pow').innerHTML = `<i>e</i><sup>ln <i>x</i></sup> = <i>x</i>`;
+                document.getElementById('r-eq-root').innerHTML = `<sup>ln <i>x</i></sup>&radic;<i>x</i> = <i>e</i>`;
+                document.getElementById('r-eq-log').innerHTML = `log<sub><i>e</i></sub>(<i>x</i>) = ln <i>x</i>`;
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            selectBaseMode('all');
+            updateTriangle();
+            updateLeft();
+            updateRight();
+        });
+    </script>
+</body>
+</html>
